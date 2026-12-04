@@ -1,7 +1,7 @@
 const KEY = 'sheep-shifters-settings';
 
 const DEFAULTS = {
-  language: 'es',
+  language: 'en',
   music: true,
   sound: true,
   volume: 1,
@@ -19,7 +19,7 @@ export function loadSettings() {
     if (!raw) return { ...DEFAULTS };
     const parsed = JSON.parse(raw);
     return {
-      language: parsed.language === 'en' ? 'en' : 'es',
+      language: parsed.language === 'es' ? 'es' : 'en',
       music: parsed.music !== false,
       sound: parsed.sound !== false,
       volume: clampVolume(parsed.volume ?? DEFAULTS.volume),
@@ -31,7 +31,7 @@ export function loadSettings() {
 
 export function saveSettings(next) {
   const settings = {
-    language: next.language === 'en' ? 'en' : 'es',
+    language: next.language === 'es' ? 'es' : 'en',
     music: next.music !== false,
     sound: next.sound !== false,
     volume: clampVolume(next.volume ?? DEFAULTS.volume),
