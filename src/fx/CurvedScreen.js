@@ -25,18 +25,6 @@ float hash(vec2 p) {
   return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 }
 
-vec4 sampleSmooth(vec2 uv) {
-  vec2 p = uv * uResolution - 0.5;
-  vec2 f = fract(p);
-  vec2 base = (floor(p) + 0.5) / uResolution;
-  vec2 texel = 1.0 / uResolution;
-  vec4 a = texture2D(uMainSampler, base);
-  vec4 b = texture2D(uMainSampler, base + vec2(texel.x, 0.0));
-  vec4 c = texture2D(uMainSampler, base + vec2(0.0, texel.y));
-  vec4 d = texture2D(uMainSampler, base + texel);
-  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-
 void main() {
   vec2 d = outTexCoord - 0.5;
   float scale = (1.0 + uCurve * dot(d, d)) / (1.0 + uCurve * uFit);
@@ -62,7 +50,7 @@ void main() {
     uv.x += jitter * 0.005 * band;
   }
 
-  vec4 color = sampleSmooth(uv);
+  vec4 color = texture2D(uMainSampler, uv);
 
   if (band > 0.001) {
     float streak = step(0.82, hash(vec2(line * 1.7, frame + 3.0)));

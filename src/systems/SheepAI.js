@@ -1,14 +1,14 @@
 import { TUNING } from '../config.js';
 import { boundsRepulsion, clampToBounds, obstacleRepulsion, resolveObstacles } from './collision.js';
 
-export function updateFlock(sheep, dt, dogs, fieldObstacles, colliders, bounds, corral, wolves = [], lures = [], magnet = null) {
+export function updateFlock(sheep, dt, dogs, fieldObstacles, colliders, bounds, corral, wolves = [], lures = [], magnet = null, sheepLureMul = TUNING.sheepLureSpeedMul, dogProgress = 1) {
   const free = [];
   for (const animal of sheep) {
     if (!animal.secured && !animal.lost) free.push(animal);
   }
 
   for (const animal of free) {
-    steer(animal, dt, free, dogs, wolves, lures, fieldObstacles, bounds, corral, magnet);
+    steer(animal, dt, free, dogs, wolves, lures, fieldObstacles, bounds, corral, magnet, sheepLureMul, dogProgress);
 
     animal.x += animal.vx * dt;
     animal.y += animal.vy * dt;
@@ -20,7 +20,7 @@ export function updateFlock(sheep, dt, dogs, fieldObstacles, colliders, bounds, 
   }
 }
 
-function steer(animal, dt, free, dogs, wolves, lures, fieldObstacles, bounds, corral, magnet = null) {
+function steer(animal, dt, free, dogs, wolves, lures, fieldObstacles, bounds, corral, magnet = null, sheepLureMul = TUNING.sheepLureSpeedMul, dogProgress = 1) {
   if (animal.seekCorral) {
     steerTowardCorral(animal, dt, corral, fieldObstacles, bounds);
     return;
@@ -116,7 +116,7 @@ function steer(animal, dt, free, dogs, wolves, lures, fieldObstacles, bounds, co
     dy += (fy / Math.max(dist, 10)) * weight;
   }
 
-  let lured = magnetizing;
+  let lured = false;
   for (const lure of lures) {
     if (!lure.active || !lure.calling) continue;
     const lx = lure.x - animal.x;
@@ -149,11 +149,12 @@ function steer(animal, dt, free, dogs, wolves, lures, fieldObstacles, bounds, co
     : magnetizing
       ? animal.wanderSpeed * 1.7
       : lured
-        ? animal.wanderSpeed * 1.55
+        ? animal.wanderSpeed * sheepLureMul
         : animal.wanderSpeed;
   const targetX = magnitude > 0.001 ? (dx / magnitude) * speed : 0;
   const targetY = magnitude > 0.001 ? (dy / magnitude) * speed : 0;
-  const response = fleeing ? 12 : magnetizing ? 7.2 : lured ? 6.5 : 3.2;
+  const lureResponse = 3.4 + 3.1 * dogProgress;
+  const response = fleeing ? 12 : magnetizing ? 7.2 : lured ? lureResponse : 3.2;
   const blend = 1 - Math.exp(-response * dt);
 
   animal.vx += (targetX - animal.vx) * blend;

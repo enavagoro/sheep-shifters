@@ -140,6 +140,7 @@ export class GameScene extends Phaser.Scene {
     this.readPauseMenu();
     this.readSwitch();
     this.readPower();
+    const direction = this.readDirection();
 
     const realDt = Math.min(delta / 1000, 0.05);
     if (!this.state.paused && !this.state.over) {
@@ -183,10 +184,12 @@ export class GameScene extends Phaser.Scene {
           }
         }
       }
+      for (const dog of this.dogs) {
+        dog.speed = pace.dogSpeed;
+      }
       for (const wolf of this.wolves) {
         if (wolf.active) wolf.speed = pace.wolfSpeed;
       }
-      const direction = this.readDirection();
       let moveLeft = realDt;
       const lureKilled = [];
       while (moveLeft > 0.0001) {
@@ -210,6 +213,8 @@ export class GameScene extends Phaser.Scene {
           this.wolves,
           this.sheepWolves,
           magnetFx,
+          pace.sheepLureMul,
+          pace.dogProgress,
         );
       } else {
         for (const animal of this.sheep) {

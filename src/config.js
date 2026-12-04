@@ -29,7 +29,11 @@ export const COLORS = {
 export const TUNING = {
   dogSize: 28,
   sheepSize: 22,
-  dogSpeed: 740,
+  dogSpeed: 520,
+  dogSpeedMax: 740,
+  sheepLureSpeedMul: 1.55,
+  sheepLureSpeedStartMul: 0.55,
+  dogSpeedStep: 16,
   fleeRadius: 188,
   cohesionRadius: 340,
   separationRadius: 34,
@@ -111,11 +115,19 @@ export const TUNING = {
 
 export function paceForLevel(level) {
   const step = Math.max(0, level - 1);
+  const dogSpan = Math.max(1, TUNING.dogSpeedMax - TUNING.dogSpeed);
+  const dogSpeed = Math.min(TUNING.dogSpeedMax, TUNING.dogSpeed + step * TUNING.dogSpeedStep);
+  const dogProgress = Math.min(1, (dogSpeed - TUNING.dogSpeed) / dogSpan);
+  const sheepLureMul = TUNING.sheepLureSpeedStartMul
+    + (TUNING.sheepLureSpeedMul - TUNING.sheepLureSpeedStartMul) * dogProgress;
   return {
     wolfInterval: Math.max(3.8, 7 - step * 0.4),
     wolfMax: 1,
     wolfWave: 1,
 
+    dogSpeed,
+    dogProgress,
+    sheepLureMul,
     wolfSpeed: Math.min(430, 285 + step * 18),
     herdInterval: Math.max(5, 9 - step * 0.5),
     herdSize: Math.min(8, 4 + Math.floor(step / 2)),
